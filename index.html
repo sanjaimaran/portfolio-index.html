@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sanjainaath E — Developer & ML Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --border: #222222;
+    --accent: #e8ff47;
+    --accent2: #47ffe8;
+    --text: #f0f0f0;
+    --muted: #666666;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-display);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: left 0.12s ease, top 0.12s ease, transform 0.2s ease;
+    mix-blend-mode: difference;
+  }
+
+  /* NOISE TEXTURE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 20px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);
+  }
+  .nav-logo {
+    font-size: 13px;
+    font-family: var(--font-mono);
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(232,255,71,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,255,71,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(232,255,71,0.06) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    pointer-events: none;
+    animation: glow-pulse 4s ease-in-out infinite alternate;
+  }
+
+  @keyframes glow-pulse {
+    from { opacity: 0.5; transform: scale(1); }
+    to { opacity: 1; transform: scale(1.1); }
+  }
+
+  .hero-tag {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fade-up 0.6s ease forwards 0.2s;
+  }
+
+  .hero-name {
+    font-size: clamp(52px, 9vw, 120px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fade-up 0.7s ease forwards 0.4s;
+  }
+
+  .hero-name .line2 {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(240,240,240,0.3);
+  }
+
+  .hero-desc {
+    max-width: 520px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fade-up 0.7s ease forwards 0.6s;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fade-up 0.7s ease forwards 0.8s;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid;
+    transition: all 0.25s ease;
+  }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0a0a0a;
+  }
+  .btn-primary:hover {
+    background: transparent;
+    color: var(--accent);
+  }
+  .btn-secondary {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--muted);
+  }
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 40px; left: 48px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    animation: fade-up 0.7s ease forwards 1.2s;
+  }
+  .hero-scroll::before {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--muted);
+  }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 100px 48px;
+    border-top: 1px solid var(--border);
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 60px;
+    line-height: 1.05;
+  }
+
+  /* PROJECTS */
+  .projects-grid {
+    display: grid;
+    gap: 2px;
+  }
+
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 40px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: start;
+    transition: border-color 0.25s, background 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 0;
+    background: var(--accent);
+    transition: height 0.3s ease;
+  }
+
+  .project-card:hover { border-color: #333; background: #141414; }
+  .project-card:hover::before { height: 100%; }
+
+  .project-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+
+  .project-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+
+  .project-desc {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 24px;
+    max-width: 560px;
+  }
+
+  .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .tag.highlight {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .project-link {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 0;
+    transition: gap 0.2s;
+    white-space: nowrap;
+  }
+  .project-link:hover { gap: 10px; }
+
+  /* SKILLS */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2px;
+  }
+
+  .skill-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 32px;
+    transition: border-color 0.25s;
+  }
+  .skill-block:hover { border-color: #333; }
+
+  .skill-category {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .skill-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .skill-item {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text);
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .skill-item:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* ABOUT / CONTACT */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .about-text {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+
+  .about-text p + p { margin-top: 20px; }
+
+  .contact-items {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .contact-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .contact-item:hover { border-color: var(--accent); background: #141414; }
+
+  .contact-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .contact-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .contact-arrow {
+    color: var(--accent);
+    font-size: 18px;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .footer-text {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .footer-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 6px 14px;
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 100px 24px 60px; }
+    section { padding: 60px 24px; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .project-card { grid-template-columns: 1fr; }
+    footer { padding: 24px; flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <div class="nav-logo">S.E // Portfolio</div>
+  <ul class="nav-links">
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-tag">// Available for internship · Relocating to Hyderabad</div>
+
+  <h1 class="hero-name">
+    Sanjainaath<br>
+    <span class="line2">E.</span>
+  </h1>
+
+  <p class="hero-desc">
+    Full Stack Developer & ML Engineer.<br/>
+    Building end-to-end web applications with React frontends,<br/>
+    REST API backends, and intelligent ML pipelines.<br/>
+    B.Tech CSE (AI&ML) @ Dayananda Sagar University · Batch 2027.
+  </p>
+
+  <div class="hero-cta">
+    <a href="https://github.com/sanjaimaran" target="_blank" class="btn btn-primary">
+      ↗ GitHub
+    </a>
+    <a href="#projects" class="btn btn-secondary">
+      View Projects
+    </a>
+    <a href="mailto:sanjainaath@gmail.com" class="btn btn-secondary">
+      Get In Touch
+    </a>
+  </div>
+
+  <div class="hero-scroll">Scroll to explore</div>
+</div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">// 01 — Work</div>
+  <h2 class="section-title reveal">Selected<br/>Projects.</h2>
+
+  <div class="projects-grid">
+
+    <div class="project-card reveal">
+      <div>
+        <div class="project-num">Project 01</div>
+        <div class="project-title">MediDischarge AI</div>
+        <p class="project-desc">
+          Full-stack clinical web application — React.js dashboard as the primary frontend with FastAPI backend serving ML predictions via REST APIs. Handles real-time data visualization, patient-risk displays, and API-driven state updates. Built on MIMIC-III dataset (40,000+ ICU admissions).
+        </p>
+        <div class="project-tags">
+          <span class="tag highlight">React.js</span>
+          <span class="tag highlight">FastAPI</span>
+          <span class="tag">MLflow</span>
+          <span class="tag">REST API</span>
+          <span class="tag">BioBERT</span>
+          <span class="tag">XGBoost</span>
+          <span class="tag">Python</span>
+        </div>
+      </div>
+      <a href="https://github.com/sanjaimaran" target="_blank" class="project-link">
+        View on GitHub →
+      </a>
+    </div>
+
+    <div class="project-card reveal">
+      <div>
+        <div class="project-num">Project 02</div>
+        <div class="project-title">AI Resume Screener & ATS Scorer</div>
+        <p class="project-desc">
+          End-to-end web application for resume screening — full-stack ownership from UI to backend NLP processing. REST-style pipeline: resume upload → NLP parsing → TF-IDF vectorization → cosine similarity scoring → ranked JSON response. Achieved 88.3% top-5 accuracy and 91.2% ranking precision.
+        </p>
+        <div class="project-tags">
+          <span class="tag highlight">Python</span>
+          <span class="tag highlight">Streamlit</span>
+          <span class="tag">NLP</span>
+          <span class="tag">Scikit-learn</span>
+          <span class="tag">TF-IDF</span>
+          <span class="tag">REST API</span>
+        </div>
+      </div>
+      <a href="https://github.com/sanjaimaran" target="_blank" class="project-link">
+        View on GitHub →
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">// 02 — Stack</div>
+  <h2 class="section-title reveal">Technical<br/>Skills.</h2>
+
+  <div class="skills-grid">
+    <div class="skill-block reveal">
+      <div class="skill-category">Frontend</div>
+      <div class="skill-items">
+        <span class="skill-item">React.js</span>
+        <span class="skill-item">Hooks</span>
+        <span class="skill-item">Component Architecture</span>
+        <span class="skill-item">REST Integration</span>
+        <span class="skill-item">HTML5</span>
+        <span class="skill-item">CSS3</span>
+      </div>
+    </div>
+
+    <div class="skill-block reveal">
+      <div class="skill-category">Backend & APIs</div>
+      <div class="skill-items">
+        <span class="skill-item">FastAPI</span>
+        <span class="skill-item">REST API Design</span>
+        <span class="skill-item">Model Serving</span>
+        <span class="skill-item">Python</span>
+        <span class="skill-item">SQL</span>
+      </div>
+    </div>
+
+    <div class="skill-block reveal">
+      <div class="skill-category">ML / NLP</div>
+      <div class="skill-items">
+        <span class="skill-item">Scikit-learn</span>
+        <span class="skill-item">XGBoost</span>
+        <span class="skill-item">BioBERT</span>
+        <span class="skill-item">Llama 2 (LoRA)</span>
+        <span class="skill-item">TF-IDF</span>
+        <span class="skill-item">NER</span>
+      </div>
+    </div>
+
+    <div class="skill-block reveal">
+      <div class="skill-category">Tools</div>
+      <div class="skill-items">
+        <span class="skill-item">Git & GitHub</span>
+        <span class="skill-item">MLflow</span>
+        <span class="skill-item">Linux CLI</span>
+        <span class="skill-item">DSA</span>
+        <span class="skill-item">OOP</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT / ABOUT -->
+<section id="contact">
+  <div class="section-label">// 03 — Contact</div>
+  <h2 class="section-title reveal">Let's<br/>Connect.</h2>
+
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>
+        Third-year B.Tech student in Computer Science (AI & ML) at Dayananda Sagar University, Bengaluru. Building production-ready full-stack applications with React frontends, FastAPI backends, and ML-powered pipelines.
+      </p>
+      <p>
+        Open to immediate internship opportunities. Willing to relocate to Hyderabad. Strong in Data Structures & Algorithms and problem solving.
+      </p>
+      <p>
+        All projects are original, self-written, and version-controlled on GitHub — zero plagiarism, clean commit history.
+      </p>
+    </div>
+
+    <div class="contact-items reveal">
+      <a href="mailto:sanjainaath@gmail.com" class="contact-item">
+        <div>
+          <div class="contact-label">Email</div>
+          <div class="contact-value">sanjainaath@gmail.com</div>
+        </div>
+        <span class="contact-arrow">↗</span>
+      </a>
+
+      <a href="https://github.com/sanjaimaran" target="_blank" class="contact-item">
+        <div>
+          <div class="contact-label">GitHub</div>
+          <div class="contact-value">github.com/sanjaimaran</div>
+        </div>
+        <span class="contact-arrow">↗</span>
+      </a>
+
+      <a href="https://linkedin.com/in/sanjainaath-e" target="_blank" class="contact-item">
+        <div>
+          <div class="contact-label">LinkedIn</div>
+          <div class="contact-value">Sanjainaath E</div>
+        </div>
+        <span class="contact-arrow">↗</span>
+      </a>
+
+      <a href="tel:+919894111328" class="contact-item">
+        <div>
+          <div class="contact-label">Phone</div>
+          <div class="contact-value">+91 98941 11328</div>
+        </div>
+        <span class="contact-arrow">↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="footer-text">© 2026 Sanjainaath E — All rights reserved.</span>
+  <span class="footer-badge">Open to work</span>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.left = mouseX - 5 + 'px';
+    cursor.style.top = mouseY - 5 + 'px';
+    ring.style.left = mouseX - 18 + 'px';
+    ring.style.top = mouseY - 18 + 'px';
+  });
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'scale(2.5)';
+      ring.style.transform = 'scale(1.4)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'scale(1)';
+      ring.style.transform = 'scale(1)';
+    });
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
